@@ -22,13 +22,16 @@ const Transaction = mongoose.models.Transaction || mongoose.model('Transaction',
 
 const createTransaction = async (data) => {
   console.log(`[DB] Creating/Ignoring transaction record for internal_txn_id: ${data.internal_txn_id}`);
+  const parsedAmount = Number(data.amount);
+  const safeAmount = Number.isFinite(parsedAmount) ? parsedAmount : 0;
+
   try {
     const doc = await Transaction.findOneAndUpdate(
       { internal_txn_id: data.internal_txn_id },
       {
         $setOnInsert: {
           internal_txn_id: data.internal_txn_id,
-          amount: Number(data.amount),
+          amount: safeAmount,
           customer_name: data.customer_name || null,
           customer_mobile: data.customer_mobile || null,
           reason: data.reason || null,
@@ -38,7 +41,7 @@ const createTransaction = async (data) => {
           notification_sent: 0
         }
       },
-      { upsert: true, new: true }
+      { upsert: true, returnDocument: 'after' }
     );
     return doc._id;
   } catch (err) {
