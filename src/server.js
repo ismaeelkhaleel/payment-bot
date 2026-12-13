@@ -1,3 +1,4 @@
+require('dns').setDefaultResultOrder('ipv4first');
 const express = require('express');
 const config = require('./config');
 const { connectDB } = require('./db/database');
